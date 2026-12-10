@@ -321,10 +321,23 @@ public static class TransferEndpoint
 
         var bin = activeCheckIn.Bins.First();
 
+        var locationParts = new[]
+        {
+            bin.Rack?.Warehouse?.Name,
+            bin.Rack?.Name,
+            bin.Bay is not null ? $"Bay {bin.Bay.BayNumber}" : null,
+            bin.Level is not null ? $"Level {bin.Level.LevelNumber}" : null,
+            bin.BinNames?.BinName
+        }.Where(part => !string.IsNullOrWhiteSpace(part));
+
+        var location = locationParts.Any()
+            ? string.Join(" / ", locationParts)
+            : $"Bin #{bin.Id}";
+
         return Results.Ok(new PalletLocationDto(
             pallet.Id, pallet.WarehouseId, pallet.PalletNumber, pallet.PalletHashCode,
             activeCheckIn.Id, bin.Id,
-            $"{bin.Rack!.Warehouse!.Name} / {bin.Rack.Name} / Bay {bin.Bay!.BayNumber} / Level {bin.Level!.LevelNumber} / {bin.BinNames!.BinName}",
+            location,
             null
         ));
     }
